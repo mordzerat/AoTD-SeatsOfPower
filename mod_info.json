@@ -3,8 +3,8 @@
   "name": "AoTD - Seats of Power",
   "author": "Kaysaar",
   "utility": false,
-  "version": "3.3.2",
-  "description": "Choose a capital, set faction policies and organize patrols. Follow major milestones on the faction timeline.",
+  "version": "3.3.3",
+  "description": "Unofficial fork maintained by mordzerat. Choose a capital, set faction policies and organize patrols. Follow major milestones on the faction timeline.",
   "gameVersion": "0.98.5a-RC10",
   "jars": [
     "jars/AodCapitals.jar"
