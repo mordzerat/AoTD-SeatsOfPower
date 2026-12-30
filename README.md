@@ -4,7 +4,7 @@
 
 Choose a capital, set faction policies and organize patrols. Follow major milestones on the faction timeline.
 
-[Download 3.3.3](https://github.com/mordzerat/AoTD-SeatsOfPower/releases/tag/v3.3.3) · Starsector 0.98.5a-RC10
+[Download 3.3.3](https://github.com/mordzerat/AoTD-SeatsOfPower/releases/tag/v3.3.3) · [SHA-256](https://github.com/mordzerat/AoTD-SeatsOfPower/releases/download/v3.3.3/SHA256SUMS.txt) · Starsector 0.98.5a-RC10
 
 ## Installation
 
@@ -14,16 +14,28 @@ Choose a capital, set faction policies and organize patrols. Follow major milest
 
 Enable [xCORE 1.1.0](https://github.com/mordzerat/xCORE/releases/tag/v1.1.0) to use additional CPU cores. Calculations run locally when xCORE is unavailable.
 
-## Faction and military reports
+## Features
+
+### Faction and military reports
 
 Open **Command → Faction** to review the capital and population chart. Policies, timeline and military pages load when you select them. The timeline reuses map data, and Command and Intel share fleet point totals. For large catalogs, xCORE can match ships to variants before you open the template editor.
 
-## Patrol planning
+### Patrol planning
 
 With at least eight patrol fleets, xCORE can plan assignments across eligible bases before the daily update. The campaign thread checks the fleets and bases again before applying the plan. It handles urgent orders, smaller groups and changes to the plan locally.
 
 The download leaves campaign music playing unless an optional menu soundtrack is installed.
 
+## Verification
+
+Run `python tools/verify.py` with Python 3.9 or later to check the manifest, version links and runtime JAR. To check a release, download the ZIP and `SHA256SUMS.txt` into the same folder and pass the ZIP path as the final argument.
+
 ## Development
 
-The release was compiled with Mikohime’s JDK 28 beta, build 29, targeting Java 17. Add Starsector, the mod dependencies and `xCORE.jar` to the compile classpath. Keep xCORE classes out of the mod JAR. Compile the standalone programs in `tests` separately. Run them with assertions enabled (`-ea`) both with and without xCORE. The optional Hands of Demiurge integration requires its API at compile time.
+The release was compiled with Mikohime’s JDK 28 beta, build 29, targeting Java 17.
+
+Add Starsector, the mod dependencies and `xCORE.jar` to the compile classpath. Keep xCORE classes out of the mod JAR.
+
+Compile the standalone programs in `tests` separately. Run them with assertions enabled (`-ea`) both with and without xCORE. The optional Hands of Demiurge integration requires its API at compile time.
+
+Work on `master` in [this fork](https://github.com/mordzerat/AoTD-SeatsOfPower). Keep upstream read-only. Never submit pull requests to the original AoTD repositories or companion libraries.
