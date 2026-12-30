@@ -13,6 +13,7 @@ import java.util.Iterator;
 
 public class AoTDPatrolManagerMover implements EveryFrameScript {
     IntervalUtil util = new IntervalUtil(Global.getSector().getClock().getSecondsPerDay(),Global.getSector().getClock().getSecondsPerDay());
+    private transient boolean prepared;
 
     @Override
     public boolean isDone() {
@@ -28,6 +29,7 @@ public class AoTDPatrolManagerMover implements EveryFrameScript {
     public void advance(float amount) {
         util.advance(amount);
         if(util.intervalElapsed()){
+            prepared = false;
             AoTDFactionPatrolsManager.getInstance().advanceFleets(util.getElapsed());
             ArrayList<BasePatrolFleet> fleets = new ArrayList<>(AoTDFactionPatrolsManager.getInstance().fleetsCurrentlyInField.values().stream().filter(BasePatrolFleet::shouldRemove).toList());
 
@@ -52,8 +54,9 @@ public class AoTDPatrolManagerMover implements EveryFrameScript {
             temp.forEach(x->Global.getSector().getIntelManager().removeIntel(x));
             temp.clear();
             AoTDFactionPatrolsManager.getInstance().advanceAfterFleets(amount);
-
-
+        } else if (!prepared && util.getElapsed() >= 0.75f * util.getIntervalDuration()) {
+            prepared = true;
+            AoTDFactionPatrolsManager.getInstance().prepareAssignments();
         }
         }
 

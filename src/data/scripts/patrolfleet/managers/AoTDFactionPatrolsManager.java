@@ -4,7 +4,6 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.FactionDoctrineAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import data.scripts.patrolfleet.utilis.PatrolAssignmentService;
-import data.scripts.patrolfleet.utilis.BalancedFleetAllocator;
 import com.fs.starfarer.api.campaign.comm.CommMessageAPI;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.combat.MutableStat;
@@ -121,27 +120,51 @@ public class AoTDFactionPatrolsManager {
         fleet.advance(0f);
     }
 
-    public void rebalanceAssignments() {
+    private transient PatrolPlan patrolPlan;
+
+    /** Collect live objects only on the campaign thread. The plan uses IDs exclusively. */
+    private PatrolPlan currentPlan(Map<String, MarketAPI> markets) {
         Map<String, StarSystemAPI> systems = new LinkedHashMap<>();
+        Map<String, Map<String, String>> assignments = new LinkedHashMap<>();
         for (BasePatrolFleet fleet : fleetsCurrentlyInField.values()) {
-            if (fleet.getAssignedSystem() != null) systems.put(fleet.getAssignedSystem().getId(), fleet.getAssignedSystem());
+            StarSystemAPI system = fleet.getAssignedSystem();
+            if (system == null || fleet.shouldRemove() || fleet.isDecomisioned()) continue;
+            systems.put(system.getId(), system);
+            MarketAPI base = fleet.getAssignedBase();
+            assignments.computeIfAbsent(system.getId(), id -> new LinkedHashMap<>())
+                    .put(fleet.getId(), base == null ? null : base.getId());
         }
+        List<PatrolPlan.SystemInput> inputs = new ArrayList<>();
         for (StarSystemAPI system : systems.values()) {
-            Map<String, MarketAPI> bases = new LinkedHashMap<>();
-            for (MarketAPI base : PatrolAssignmentService.getViableBases(system)) bases.put(base.getId(), base);
-            Map<String, String> previous = new LinkedHashMap<>();
-            for (BasePatrolFleet fleet : getAssignedFleetsForSystem(system)) {
-                if (fleet.isDecomisioned()) continue;
-                MarketAPI base = fleet.getAssignedBase();
-                previous.put(fleet.getId(), base == null ? null : base.getId());
+            List<String> bases = new ArrayList<>();
+            for (MarketAPI base : PatrolAssignmentService.getViableBases(system)) {
+                bases.add(base.getId());
+                if (markets != null) markets.put(base.getId(), base);
             }
-            for (Map.Entry<String, String> entry : BalancedFleetAllocator.allocate(bases.keySet(), previous).entrySet()) {
-                BasePatrolFleet fleet = getFleet(entry.getKey());
-                MarketAPI base = bases.get(entry.getValue());
-                fleet.setAssignedBase(base);
-                if (base != null && !fleet.isGrounded() && !PatrolAssignmentService.sameMarket(base, fleet.getTiedTo())) {
-                    fleet.setInTransit(true);
-                }
+            inputs.add(new PatrolPlan.SystemInput(system.getId(), bases, assignments.get(system.getId())));
+        }
+        if (patrolPlan == null || !patrolPlan.matches(inputs)) {
+            if (patrolPlan != null) patrolPlan.cancel();
+            patrolPlan = new PatrolPlan(inputs);
+        }
+        return patrolPlan;
+    }
+
+    public void prepareAssignments() {
+        if (fleetsCurrentlyInField.size() >= 8 && Global.getSettings().getModManager().isModEnabled("xcore")) {
+            currentPlan(null).prepare();
+        }
+    }
+
+    public void rebalanceAssignments() {
+        Map<String, MarketAPI> markets = new HashMap<>();
+        // Recheck every input at the original deadline, including immediate player orders.
+        for (Map.Entry<String, String> entry : currentPlan(markets).resolve().entrySet()) {
+            BasePatrolFleet fleet = getFleet(entry.getKey());
+            MarketAPI base = markets.get(entry.getValue());
+            fleet.setAssignedBase(base);
+            if (base != null && !fleet.isGrounded() && !PatrolAssignmentService.sameMarket(base, fleet.getTiedTo())) {
+                fleet.setInTransit(true);
             }
         }
     }
