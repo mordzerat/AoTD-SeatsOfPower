@@ -1,5 +1,7 @@
 package data.ui;
 
+import static data.plugins.AoDCapitalsModPlugin.playMenuMusic;
+
 import ashlib.data.plugins.coreui.CommandTabMemoryManager;
 import ashlib.data.plugins.coreui.CommandUIPlugin;
 import ashlib.data.plugins.misc.AshMisc;
@@ -158,7 +160,7 @@ public class PatrolTabPanel  extends CommandUIPlugin {
 
     @Override
     public void playSound() {
-        Global.getSoundPlayer().playCustomMusic(1, 1, "aotd_faction", true);
+        playMenuMusic("aotd_faction");
 
     }
 

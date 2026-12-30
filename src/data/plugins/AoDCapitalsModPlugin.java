@@ -58,6 +58,21 @@ import static data.kaysaar.aotd.tot.misc.AoTDToolboxMisc.setIndustryOnPlanet;
 
 
 public class AoDCapitalsModPlugin extends BaseModPlugin {
+    private static org.json.JSONObject menuMusic;
+
+    /** Leave campaign audio alone when the optional menu tracks are absent. */
+    public static void playMenuMusic(String id) {
+        if (menuMusic == null) {
+            try {
+                menuMusic = Global.getSettings().getMergedJSON("data/config/sounds.json").optJSONObject("music");
+            } catch (java.io.IOException | org.json.JSONException ignored) {
+                // A music pack is optional.
+            }
+            if (menuMusic == null) menuMusic = new org.json.JSONObject();
+        }
+        if (menuMusic.has(id)) Global.getSoundPlayer().playCustomMusic(1, 1, id, true);
+    }
+
     private static final String MOD_ID = "aotd_sop";
 
     @Override

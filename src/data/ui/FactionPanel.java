@@ -1,5 +1,7 @@
 package data.ui;
 
+import static data.plugins.AoDCapitalsModPlugin.playMenuMusic;
+
 import ashlib.data.plugins.coreui.CommandTabMemoryManager;
 import ashlib.data.plugins.coreui.CommandTabTracker;
 import ashlib.data.plugins.coreui.CommandUIPlugin;
@@ -158,7 +160,7 @@ public class FactionPanel extends CommandUIPlugin {
 
     @Override
     public void playSound(Object data) {
-        Global.getSoundPlayer().playCustomMusic(1, 1, "aotd_faction", true);
+        playMenuMusic("aotd_faction");
     }
 
     public void pauseSound() {
