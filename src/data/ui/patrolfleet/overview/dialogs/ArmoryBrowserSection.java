@@ -27,7 +27,7 @@ public class ArmoryBrowserSection extends ArmoryBrowser {
             AoTDProductionSpec spec
     ) {
         if(type.equals(AoTDProductionSpec.AoTDProductionSpecType.SHIP)){
-            if(ShipPanelData.learnedShips.contains(spec.getUnderlyingSpec())){
+            if(ShipPanelData.isLearned(spec.getUnderlyingSpec())){
                 return new ArmoryTabButton(width, height, spec, getColumnLayout(), this);
 
             }

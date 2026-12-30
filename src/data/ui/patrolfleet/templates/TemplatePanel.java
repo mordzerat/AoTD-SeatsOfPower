@@ -30,9 +30,16 @@ public class TemplatePanel implements ExtendedUIPanelPlugin {
     }
 
     public TemplatePanel (float width, float height) {
-        mainPanel = Global.getSettings().createCustom(width,height,this);
-        createUI();
+        this(width, height, false);
+    }
 
+    public TemplatePanel(float width, float height, boolean defer) {
+        mainPanel = Global.getSettings().createCustom(width,height,this);
+        if (!defer) createUI();
+    }
+
+    public void ensureInitialized() {
+        if (componentPanel == null) createUI();
     }
 
     @Override

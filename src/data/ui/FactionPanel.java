@@ -77,8 +77,10 @@ public class FactionPanel extends CommandUIPlugin {
         ;
         panelMap.clear();
         AoTDFactionManager.getInstance().applyChangesFromUI();
-        policyPanel.availablePoliciesListPanel.getPanels().clear();
-        policyPanel.currentPoliciesListPanel.getPanels().clear();
+        if (policyPanel.availablePoliciesListPanel != null) {
+            policyPanel.availablePoliciesListPanel.getPanels().clear();
+            policyPanel.currentPoliciesListPanel.getPanels().clear();
+        }
         mainPanel.removeComponent(panelForPlugins);
         if (clearMusic) {
             pauseSound();
@@ -136,6 +138,8 @@ public class FactionPanel extends CommandUIPlugin {
 
     private void attachCurrentPanel() {
         CustomPanelAPI selected = panelMap.get(currentlyChosen);
+        if (selected == policyPanel.getMainPanel() && policyPanel.currentPoliciesListPanel == null) policyPanel.createUI();
+        if (selected == timelinePanel.getMainPanel()) timelinePanel.ensureInitialized();
         if (selected == overviewPanel.getMainPanel() && !overviewPanel.isInitialized()) overviewPanel.createUI();
         panelForPlugins.addComponent(selected).inTL(0, 0);
     }
@@ -199,7 +203,7 @@ public class FactionPanel extends CommandUIPlugin {
 
     private void insertPolicyPanel(ButtonAPI tiedButton) {
         if (policyPanel == null) {
-            policyPanel = new FactionPolicyPanel(panelForPlugins.getPosition().getWidth(), panelForPlugins.getPosition().getHeight());
+            policyPanel = new FactionPolicyPanel(panelForPlugins.getPosition().getWidth(), panelForPlugins.getPosition().getHeight(), true);
         }
 
         panelMap.put(tiedButton, policyPanel.getMainPanel());
@@ -209,7 +213,7 @@ public class FactionPanel extends CommandUIPlugin {
 
     private void insertTimeLinePanel(ButtonAPI tiedButton) {
         if (timelinePanel == null) {
-            timelinePanel = new FactionTimelinePanel(panelForPlugins.getPosition().getWidth(), panelForPlugins.getPosition().getHeight());
+            timelinePanel = new FactionTimelinePanel(panelForPlugins.getPosition().getWidth(), panelForPlugins.getPosition().getHeight(), true);
         }
 
         panelMap.put(tiedButton, timelinePanel.getMainPanel());

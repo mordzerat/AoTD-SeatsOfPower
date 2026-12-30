@@ -6,6 +6,7 @@ import com.fs.starfarer.api.input.InputEventAPI;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
 import data.kaysaar.aotd.tot.produciton.specs.AoTDProductionSpec;
+import data.ui.patrolfleet.templates.shiplist.components.ShipPanelData;
 
 import java.util.List;
 
@@ -19,6 +20,7 @@ public class ArmoryTabContent implements ExtendedUIPanelPlugin {
     protected AoTDProductionSpec.AoTDProductionSpecType currType = AoTDProductionSpec.AoTDProductionSpecType.SHIP;
 
     public ArmoryTabContent(float width, float height) {
+        ShipPanelData.reinit(false);
         mainPanel = Global.getSettings().createCustom(width, height, this);
         createUI();
     }

@@ -59,21 +59,18 @@ public class PatrolTabPanel  extends CommandUIPlugin {
             panelToShowcase = "overview";
         }
         this.outpostPanel = data;
+        ShipPanelData.prepareVariants();
         createButtonsAndMainPanels();
         for (Map.Entry<ButtonAPI, CustomPanelAPI> buttons : panelMap.entrySet()) {
             if (buttons.getKey().getText().toLowerCase().contains(panelToShowcase)) {
                 currentlyChosen = buttons.getKey();
-                if(currentlyChosen.getCustomData() instanceof  String datum){
-                    ShipPanelData.reinit(datum.equals("template"));
-                    TemplatePanel.forceRequestUpdateListOnly = true;
-                }
                 break;
             }
         }
 
 
         if (currentlyChosen != null) {
-            panelForPlugins.addComponent(panelMap.get(currentlyChosen)).inTL(0, 0);
+            attachCurrentPanel();
         }
 
         this.mainPanel.addComponent(panelForPlugins).inTL(0, 35);
@@ -81,7 +78,7 @@ public class PatrolTabPanel  extends CommandUIPlugin {
     }
 
     public void clearUI(boolean clearMusic) {
-        ;
+        ShipPanelData.clearVariants();
         panelMap.clear();
 
         mainPanel.removeComponent(panelForPlugins);
@@ -122,12 +119,6 @@ public class PatrolTabPanel  extends CommandUIPlugin {
                 if (!entry.getKey().equals(currentlyChosen)) {
                     resetCurrentPlugin(entry.getKey());
                     CommandTabMemoryManager.getInstance().getTabStates().put(getTabStateId(),entry.getKey().getText().toLowerCase());
-                    if(currentlyChosen.getCustomData() instanceof  String data){
-                        if(!AshMisc.isPLayerHavingHeavyIndustry()){
-                            ShipPanelData.reinit(data.equals("template"));
-                            TemplatePanel.forceRequestUpdateListOnly = true;
-                        }
-                    }
 
                 }
 
@@ -145,7 +136,14 @@ public class PatrolTabPanel  extends CommandUIPlugin {
             this.panelForPlugins.removeComponent(panelMap.get(currentlyChosen));
         }
         currentlyChosen = newButton;
-        this.panelForPlugins.addComponent(panelMap.get(currentlyChosen)).inTL(0, 0);
+        attachCurrentPanel();
+    }
+
+    private void attachCurrentPanel() {
+        CustomPanelAPI selected = panelMap.get(currentlyChosen);
+        if (selected == panelForTemplates.getMainPanel()) panelForTemplates.ensureInitialized();
+        if (selected == patrolPanel.getMainPanel()) patrolPanel.ensureInitialized();
+        panelForPlugins.addComponent(selected).inTL(0, 0);
     }
 
     @Override
@@ -194,14 +192,14 @@ public class PatrolTabPanel  extends CommandUIPlugin {
 
     private void insertPatrolTemplatePanel(ButtonAPI tiedButton) {
         if (panelForTemplates == null) {
-            panelForTemplates = new TemplatePanel(panelForPlugins.getPosition().getWidth()-10, panelForPlugins.getPosition().getHeight());
+            panelForTemplates = new TemplatePanel(panelForPlugins.getPosition().getWidth()-10, panelForPlugins.getPosition().getHeight(), true);
         }
 
         panelMap.put(tiedButton, panelForTemplates.getMainPanel());
     }
     private void insertOverviewPatrol(ButtonAPI tiedButton) {
         if (patrolPanel == null) {
-            patrolPanel = new OverviewPatrolPanel(panelForPlugins.getPosition().getWidth()-10, panelForPlugins.getPosition().getHeight());
+            patrolPanel = new OverviewPatrolPanel(panelForPlugins.getPosition().getWidth()-10, panelForPlugins.getPosition().getHeight(), true);
         }
 
         panelMap.put(tiedButton, patrolPanel.getMainPanel());

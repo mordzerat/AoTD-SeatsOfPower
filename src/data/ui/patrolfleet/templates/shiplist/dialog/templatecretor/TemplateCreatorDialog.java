@@ -163,6 +163,7 @@ public class TemplateCreatorDialog extends BasePopUpDialog {
 
     @Override
     public void createContentForDialog(TooltipMakerAPI tooltip, float width) {
+        ShipPanelData.reinit(!patrolFleetCreatorMode);
         content = Global.getSettings().createCustom(width, 500, null);
 
         selector = new TemplateShipPicker(770, 495) {
@@ -183,7 +184,7 @@ public class TemplateCreatorDialog extends BasePopUpDialog {
                     float height,
                     AoTDProductionSpec spec
             ) {
-                if(!ShipPanelData.learnedShips.contains(spec.getUnderlyingSpec()))return null;
+                if(!ShipPanelData.isLearned(spec.getUnderlyingSpec()))return null;
                 return new TemplateShipPickerButton(width, height, spec, getColumnLayout());
             }
         };

@@ -31,13 +31,14 @@ public class EventOccuredIntel extends BaseIntelPlugin {
         if (!isEnding()) {
             endAfterDelay(5f);
         }
-        if(AoTDFactionManager.getMarketsUnderPlayer().isEmpty()){
+        var markets = AoTDFactionManager.getMarketsUnderPlayer();
+        if(markets.isEmpty()){
             return null;
         }
         if (Global.getSector().getPlayerFaction().getProduction().getGatheringPoint() == null) {
             MarketAPI oldestMarket = null;
             float daysInExistence = 0;
-            for (MarketAPI market : AoTDFactionManager.getMarketsUnderPlayer()) {
+            for (MarketAPI market : markets) {
                 float daysInExistenceTemp = market.getDaysInExistence();
                 if (daysInExistenceTemp > daysInExistence) {
                     daysInExistence = daysInExistenceTemp;

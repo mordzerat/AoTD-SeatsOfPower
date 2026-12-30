@@ -9,7 +9,7 @@ import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.util.Misc;
 
-import data.kaysaar.aotd.vok.scripts.specialprojects.BlackSiteProjectManager;
+import data.kaysaar.aotd.vok.scripts.specialprojects.SpecialProjectSpecManager;
 import data.kaysaar.aotd.vok.scripts.specialprojects.models.ProjectReward;
 import org.jetbrains.annotations.Nullable;
 /// TODO IMPL AFTER VOK 5.0
@@ -39,6 +39,11 @@ public class ShipPanelData {
     }
 
     public static ArrayList<ShipHullSpecAPI> learnedShips = new ArrayList<>();
+    private static final Set<ShipHullSpecAPI> learnedIndex = new HashSet<>();
+
+    public static boolean isLearned(Object spec) {
+        return learnedIndex.contains(spec);
+    }
     public static LinkedHashMap<String, Integer> shipTypeInfo = new LinkedHashMap<>();
 
     public static LinkedHashMap<String, Integer> getShipTypeInfo() {
@@ -115,18 +120,55 @@ public class ShipPanelData {
     public static void updateList(boolean forTemplate) {
         learnedShips.clear();
         learnedShips.addAll(getLearnedShipPackages(forTemplate));
+        learnedIndex.clear();
+        learnedIndex.addAll(learnedShips);
     }
     public static  void reinit(boolean forTemplate){
         ShipPanelData.updateList(forTemplate);
         populateShipInfo();
     }
 
+    private static VariantMatches variants;
+
+    public static void prepareVariants() {
+        clearVariants();
+        var settings = Global.getSettings();
+        if (!settings.getModManager().isModEnabled("xcore")) return;
+        var index = settings.getHullIdToVariantListMap();
+        Set<String> missing = new HashSet<>();
+        for (String id : Global.getSector().getFaction(Factions.PLAYER).getKnownShips()) {
+            // ListMap.get inserts an empty entry for absent hull IDs.
+            if (!index.containsKey(id) || index.get(id).isEmpty()) missing.add(id);
+        }
+        if (missing.isEmpty()) return;
+        variants = new VariantMatches(missing, settings.getAllVariantIds());
+        variants.prepare();
+    }
+
+    public static void clearVariants() {
+        if (variants != null) variants.cancel();
+        variants = null;
+    }
+
     public static ArrayList<ShipHullSpecAPI> getLearnedShipPackages(boolean forTemplate) {
         ArrayList<ShipHullSpecAPI> list = new ArrayList<>();
-        Set<String> known = Global.getSector().getFaction(Factions.PLAYER).getKnownShips();
-        Set<String> known2 = Global.getSector().getFaction(Factions.PLAYER).getAlwaysKnownShips();
+        var settings = Global.getSettings();
+        var player = Global.getSector().getFaction(Factions.PLAYER);
+        Set<String> known = player.getKnownShips();
+        Set<String> known2 = player.getAlwaysKnownShips();
+        boolean unrestricted = forTemplate || settings.isDevMode() || AshMisc.isPLayerHavingHeavyIndustry();
+        var index = settings.getHullIdToVariantListMap();
+        Collection<String> ids = null;
+        Set<String> rewards = new HashSet<>();
+        if (settings.getModManager().isModEnabled("aotd_vok")) {
+            for (var project : SpecialProjectSpecManager.getSpecs().values()) {
+                for (ProjectReward reward : project.getRewards()) {
+                    if (reward.type == ProjectReward.ProjectRewardType.SHIP) rewards.add(reward.id);
+                }
+            }
+        }
         for (String s : known) {
-            ShipHullSpecAPI allShipHullSpec = Global.getSettings().getHullSpec(s);
+            ShipHullSpecAPI allShipHullSpec = settings.getHullSpec(s);
             if (allShipHullSpec.getHints().contains(ShipHullSpecAPI.ShipTypeHints.STATION)) continue;
             if (allShipHullSpec.getHints().contains(ShipHullSpecAPI.ShipTypeHints.MODULE)) continue;
             if (allShipHullSpec.getHints().contains(ShipHullSpecAPI.ShipTypeHints.UNDER_PARENT)) continue;
@@ -134,27 +176,16 @@ public class ShipPanelData {
             if (allShipHullSpec.getHullSize().equals(ShipAPI.HullSize.FIGHTER)) continue;
 
             if (allShipHullSpec.hasTag(Tags.MODULE_HULL_BAR_ONLY)) continue;
-            if (Global.getSettings().getHullIdToVariantListMap().get(allShipHullSpec.getHullId()).isEmpty()) {
-                boolean found = false;
-                for (String allVariantId : Global.getSettings().getAllVariantIds()) {
-                    if (allVariantId.contains(allShipHullSpec.getHullId())) {
-                        found = true;
-                        break;
-                    }
-
+            String id = allShipHullSpec.getHullId();
+            if ((!unrestricted && !known2.contains(id)) || rewards.contains(id)) continue;
+            if (!index.containsKey(id) || index.get(id).isEmpty()) {
+                if (ids == null) {
+                    ids = settings.getAllVariantIds();
+                    if (variants != null && !variants.current(ids)) clearVariants();
                 }
-                if (!found) continue;
+                if (!(variants == null ? VariantMatches.find(id, ids) : variants.contains(id))) continue;
             }
-            if (Global.getSettings().getModManager().isModEnabled("aotd_vok")) {
-                if (!BlackSiteProjectManager.getProjectMatchingRewardThroughSpec(ProjectReward.ProjectRewardType.SHIP, allShipHullSpec.getHullId()).isEmpty())
-                    continue;
-            }
-            if (!AshMisc.isPLayerHavingHeavyIndustry()&& known2.contains(allShipHullSpec.getHullId())) {
-                list.add(allShipHullSpec);
-            } else if(AshMisc.isPLayerHavingHeavyIndustry()||forTemplate||Global.getSettings().isDevMode()) {
-                list.add(allShipHullSpec);
-            }
-
+            list.add(allShipHullSpec);
         }
         return list;
     }

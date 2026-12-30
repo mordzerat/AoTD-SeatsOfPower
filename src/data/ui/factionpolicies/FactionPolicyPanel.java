@@ -17,8 +17,13 @@ public class FactionPolicyPanel implements ExtendUIPanelPlugin , SoundUIManager 
     public FactionAvailablePoliciesListPanel availablePoliciesListPanel;
     public FactionBonusPanel bonusPanel;
     public FactionPolicyPanel(float width, float height){
+        this(width, height, false);
+    }
+    public FactionPolicyPanel(float width, float height, boolean defer){
         mainPanel = Global.getSettings().createCustom(width,height,this);
-        createUI();
+        // Closing Command applies the policy copy even when this panel stays hidden.
+        if (defer) AoTDFactionManager.getInstance().updateListBeforeUI();
+        else createUI();
     }
     public void createUI(){
         float width = mainPanel.getPosition().getWidth();
@@ -60,6 +65,7 @@ public class FactionPolicyPanel implements ExtendUIPanelPlugin , SoundUIManager 
 
     @Override
     public void advance(float amount) {
+        if (currentPoliciesListPanel == null) return;
         if(currentPoliciesListPanel.changeRequired || availablePoliciesListPanel.changeRequired){
             currentPoliciesListPanel.setChangeRequired(false);
             availablePoliciesListPanel.setChangeRequired(false);

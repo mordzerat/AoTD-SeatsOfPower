@@ -17,8 +17,16 @@ public class FactionTimelinePanel implements ExtendUIPanelPlugin {
     CustomPanelAPI mainPanel;
     FactionTimelineViewerComponent component;
     public FactionTimelinePanel(float width, float height) {
+        this(width, height, false);
+    }
+
+    public FactionTimelinePanel(float width, float height, boolean defer) {
         mainPanel = Global.getSettings().createCustom(width, height, this);
-        createUI();
+        if (!defer) createUI();
+    }
+
+    public void ensureInitialized() {
+        if (component == null) createUI();
     }
 
     public void createUI() {
@@ -38,7 +46,7 @@ public class FactionTimelinePanel implements ExtendUIPanelPlugin {
 
     }
     public void reset(){
-        component.createUI();
+        if (component != null) component.createUI();
     }
 
     @Override
