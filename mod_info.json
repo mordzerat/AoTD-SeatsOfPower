@@ -1,0 +1,35 @@
+{
+  "id": "aotd_sop",
+  "name": "AoTD - Seats of Power",
+  "author": "Kaysaar",
+  "utility": false,
+  "version": "3.3.2",
+  "description": "Choose a capital, set faction policies and organize patrols. Follow major milestones on the faction timeline.",
+  "gameVersion": "0.98.5a-RC10",
+  "jars": [
+    "jars/AodCapitals.jar"
+  ],
+  "dependencies": [
+    {
+      "id": "ashlib",
+      "name": "Ashlib",
+      "version": "2.3.1"
+    },
+    {
+      "id": "bmo",
+      "name": "Building Menu Overhaul",
+      "version": "2.2.1"
+    },
+    {
+      "id": "aotd_theory_of_toolbox",
+      "name": "AoTD - Theory of Toolbox",
+      "version": "2.0.1"
+    },
+    {
+      "id": "lw_lazylib",
+      "name": "LazyLib",
+      "version": "3.0"
+    }
+  ],
+  "modPlugin": "data.plugins.AoDCapitalsModPlugin"
+}

@@ -1,0 +1,47 @@
+{
+	
+	"graphics":{
+		"ui":{
+			"aotd_plus":"graphics/ui/aotd_plus.png",
+		
+		},
+		"aotd_policy_banners":{
+			"MILITARY":"graphics/icons/banners/policy_mil_slot_bright.png",
+			"ECONOMY":"graphics/icons/banners/policies_slot_eco.png",
+			"RESEARCH":"graphics/icons/banners/policies_slot_research.png",
+			"SOCIAL":"graphics/icons/banners/policies_slot_social.png",
+			"SPECIAL":"graphics/icons/banners/policies_slot_special.png",
+		},
+		"timeline_overlay":{
+			"MILITARY":"graphics/icons/tm_banners/border_mil.png",
+			"RESEARCH_AND_EXPLORATION":"graphics/icons/tm_banners/border_research.png",
+			"PROSPERITY":"graphics/icons/tm_banners/border_prosperity.png",
+			"UNIQUE":"graphics/icons/tm_banners/border_special.png"
+
+		},
+		"timeline_goal_overlay":{
+			"MILITARY":"graphics/icons/tm_banners/border_overlay_long_mil.png",
+			"RESEARCH_AND_EXPLORATION":"graphics/icons/tm_banners/border_overlay_long_research.png",
+			"PROSPERITY":"graphics/icons/tm_banners/border_overlay_long_prosperity.png"
+
+		},
+		"illustrations":{
+			"mild":"graphics/icons/eventIlustrations/mild.png",
+			"corporate":"graphics/illustrations/corporate_lobby.jpg",
+			"harvest":"graphics/icons/eventIlustrations/harvest.png",
+			"hypershunt":"graphics/illustrations/coronal_tap2.jpg",
+			"freighters":"graphics/illustrations/freighters.jpg",
+			"bar_player":"graphics/illustrations/bar_player.png",
+			"ad_astra_banner":"graphics/illustrations/ad_astra_banner.png",
+			"ad_astra":"graphics/illustrations/ad_astra.png",
+			"cornucopia_banner":"graphics/illustrations/cornucopia.png",
+			"player_capital_image":"graphics/illustrations/player_captital.png",
+
+			"dominum_pacis_banner":"graphics/illustrations/dominum_pacis_banner.png",
+		}
+		
+
+
+	}
+}
+
