@@ -18,15 +18,18 @@ import java.util.List;
 
 public class MarketPopData implements ExtendUIPanelPlugin {
     CustomPanelAPI mainPanel, contentPanel;
-    MarketAPI market;
-    FactionAPI faction;
+    private final PopulationSnapshot.Row row;
+
     public MarketPopData(MarketAPI market, float size) {
-        this.market = market;
-        mainPanel = Global.getSettings().createCustom(size, size, this);
-        createUI();
+        this(new PopulationSnapshot.Row(null, market, market.getSize(),
+                AoTDFactionManager.getPercentageOfPopulationOnMarket(market)), size);
     }
     public MarketPopData(FactionAPI faction, float size) {
-        this.faction = faction;
+        this(new PopulationSnapshot.Row(faction, null, (int) AoTDFactionManager.getTotalSize(faction),
+                AoTDFactionManager.getPercentageOfFactionInSector(faction)), size);
+    }
+    MarketPopData(PopulationSnapshot.Row row, float size) {
+        this.row = row;
         mainPanel = Global.getSettings().createCustom(size, size, this);
         createUI();
     }
@@ -38,11 +41,14 @@ public class MarketPopData implements ExtendUIPanelPlugin {
         contentPanel = Global.getSettings().createCustom(mainPanel.getPosition().getWidth() * 3, mainPanel.getPosition().getHeight(), null);
         TooltipMakerAPI tooltip = contentPanel.createUIElement(1000, contentPanel.getPosition().getHeight(), false);
         ImageViewer viewer = new ImageViewer(mainPanel.getPosition().getHeight(), mainPanel.getPosition().getHeight(), Global.getSettings().getSpriteName("rendering", "GlitchSquare"));
+        MarketAPI market = row.market();
+        FactionAPI faction = row.faction();
+        String share = Misc.getRoundedValueMaxOneAfterDecimal(100f * row.share()) + "%";
         if(market!=null){
             viewer.setColorOverlay(AoTDFactionManager.getInstance().getMarketColor(market.getId()));
             tooltip.addCustom(viewer.getComponentPanel(), 0f);
             Color[] colors = new Color[] {Misc.getBasePlayerColor(),Color.ORANGE,Color.ORANGE};
-            LabelAPI label = tooltip.addPara( "%s" + " (%s) - %s", 5f,colors, market.getName(),""+market.getSize(), Misc.getRoundedValueMaxOneAfterDecimal(100f * AoTDFactionManager.getPercentageOfPopulationOnMarket(market)) + "%");
+            LabelAPI label = tooltip.addPara("%s (%s) - %s", 5f, colors, market.getName(), "" + row.size(), share);
 
             label.getPosition().inTL(55, mainPanel.getPosition().getHeight() / 2 - (label.computeTextHeight(label.getText()) / 2));
             float combinedWidth = 55 + label.computeTextWidth(label.getText());
@@ -52,7 +58,7 @@ public class MarketPopData implements ExtendUIPanelPlugin {
             viewer.setColorOverlay(faction.getBaseUIColor().darker());
             tooltip.addCustom(viewer.getComponentPanel(), 0f);
             Color[] colors = new Color[] {faction.getBaseUIColor().darker(),Color.ORANGE};
-            LabelAPI label = tooltip.addPara( "%s" + " (%s) - %s", 5f,colors, AoTDFactionManager.getFactionName(faction),""+(int) AoTDFactionManager.getTotalSize(faction),Misc.getRoundedValueMaxOneAfterDecimal(100 * AoTDFactionManager.getPercentageOfFactionInSector(faction)) + "%");
+            LabelAPI label = tooltip.addPara("%s (%s) - %s", 5f, colors, AoTDFactionManager.getFactionName(faction), "" + row.size(), share);
 
             label.getPosition().inTL(55, mainPanel.getPosition().getHeight() / 2 - (label.computeTextHeight(label.getText()) / 2));
             float combinedWidth = 55 + label.computeTextWidth(label.getText())+5;

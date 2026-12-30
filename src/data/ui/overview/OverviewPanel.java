@@ -33,23 +33,33 @@ public class OverviewPanel implements ExtendUIPanelPlugin {
     FactionAllData  commodityData;
     AmbitionPanel panel;
     public OverviewPanel(float width, float height) {
+        this(width, height, false);
+    }
+
+    public OverviewPanel(float width, float height, boolean defer) {
         mainPanel = Global.getSettings().createCustom(width, height, this);
-        createUI();
+        if (!defer) createUI();
+    }
+
+    public boolean isInitialized() {
+        return shortInfoPanel != null;
     }
 
     public void initalizeCurrentPanel() {
         if (currentPanel != null) {
             mainPanel.removeComponent(currentPanel);
         }
-        else{
-            populationPanel =  new PopulationPanel(mainPanel.getPosition().getWidth() - 410, mainPanel.getPosition().getHeight());
-            commodityData =  new FactionAllData(mainPanel.getPosition().getWidth() - 410, mainPanel.getPosition().getHeight());
-            panel =  new AmbitionPanel(mainPanel.getPosition().getWidth() - 415, mainPanel.getPosition().getHeight());
-        }
+        float width = mainPanel.getPosition().getWidth() - 410;
+        float height = mainPanel.getPosition().getHeight();
+        // Each constructor already creates its UI. Only refresh the visible page.
         if (current.equals("pop")) {
+            if (populationPanel == null) populationPanel = new PopulationPanel(width, height);
+            else populationPanel.createUI();
             currentPanel =populationPanel.getMainPanel();
         }
         if (current.equals("ambition")) {
+            if (panel == null) panel = new AmbitionPanel(width - 5, height);
+            else panel.createUI();
             currentPanel = panel.getMainPanel();
         }
         if (current.equals("colonies")) {
@@ -58,11 +68,10 @@ public class OverviewPanel implements ExtendUIPanelPlugin {
             currentPanel = button.getMainPanel();
         }
         if (current.equals("commodities")) {
+            if (commodityData == null) commodityData = new FactionAllData(width, height);
+            else commodityData.createUI();
             currentPanel =commodityData.getMainPanel();
         }
-        panel.createUI();
-        populationPanel.createUI();
-        commodityData.createUI();
         mainPanel.addComponent(currentPanel).inTL(405, 0);
     }
 
@@ -76,10 +85,8 @@ public class OverviewPanel implements ExtendUIPanelPlugin {
         if(shortInfoPanel==null){
             shortInfoPanel = new OverviewShortInfoPanel(400, height);
             current = shortInfoPanel.current;
+            mainPanel.addComponent(shortInfoPanel.getMainPanel()).inTL(0, 0);
         }
-
-
-        mainPanel.addComponent(shortInfoPanel.getMainPanel()).inTL(0, 0);
 
 
         UIData.recompute(width - 410);
@@ -109,7 +116,7 @@ public class OverviewPanel implements ExtendUIPanelPlugin {
 
     @Override
     public void advance(float amount) {
-        if (shortInfoPanel.recreateUI) {
+        if (shortInfoPanel != null && shortInfoPanel.recreateUI) {
             shortInfoPanel.recreateUI = false;
             this.current = shortInfoPanel.current;
             initalizeCurrentPanel();

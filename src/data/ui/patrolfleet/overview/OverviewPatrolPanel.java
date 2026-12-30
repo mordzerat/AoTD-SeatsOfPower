@@ -38,7 +38,6 @@ public class OverviewPatrolPanel  implements ExtendedUIPanelPlugin {
         if(componentPanel!=null){
             mainPanel.removeComponent(componentPanel);
         }
-        AoTDFactionPatrolsManager.getInstance().advanceAfterFleets(0f);
         componentPanel = Global.getSettings().createCustom(mainPanel.getPosition().getWidth(), mainPanel.getPosition().getHeight(), null);
         if(stats!=null){
             stats.clearUI();

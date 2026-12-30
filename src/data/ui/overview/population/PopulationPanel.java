@@ -2,16 +2,12 @@ package data.ui.overview.population;
 
 import ashlib.data.plugins.ui.plugins.UILinesRenderer;
 import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.campaign.FactionAPI;
-import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
 import com.fs.starfarer.api.ui.*;
 import com.fs.starfarer.api.util.Misc;
-import data.scripts.managers.AoTDFactionManager;
 import data.ui.basecomps.ExtendUIPanelPlugin;
 
 import java.awt.*;
-import java.util.ArrayList;
 import java.util.List;
 
 public class PopulationPanel implements ExtendUIPanelPlugin {
@@ -34,12 +30,13 @@ public class PopulationPanel implements ExtendUIPanelPlugin {
         }
         contentPanel = Global.getSettings().createCustom(mainPanel.getPosition().getWidth(), mainPanel.getPosition().getHeight(), null);
         TooltipMakerAPI tooltip = contentPanel.createUIElement(contentPanel.getPosition().getWidth(), 30, false);
+        PopulationSnapshot population = PopulationSnapshot.capture(showSectorPopulation);
         tooltip.setTitleOrbitronVeryLarge();
         tooltip.addTitle("Population Data : " + Global.getSector().getPlayerFaction().getDisplayNameLong(), Color.ORANGE).setAlignment(Alignment.MID);
         tooltip.setParaFont(Fonts.ORBITRON_16);
-        tooltip.addPara("Combined size of all markets under our control : %s", 10f, Color.ORANGE, (int) AoTDFactionManager.getTotalSize(Global.getSector().getPlayerFaction()) + "").setAlignment(Alignment.MID);
+        tooltip.addPara("Combined size of all markets under our control : %s", 10f, Color.ORANGE, population.playerSize() + "").setAlignment(Alignment.MID);
         if(showSectorPopulation){
-            tooltip.addPara("Combined size of entire sector : %s", 5f, Color.ORANGE, (int) AoTDFactionManager.getSizeOfSector() + "").setAlignment(Alignment.MID);
+            tooltip.addPara("Combined size of entire sector : %s", 5f, Color.ORANGE, population.sectorSize() + "").setAlignment(Alignment.MID);
 
         }
         else{
@@ -48,7 +45,7 @@ public class PopulationPanel implements ExtendUIPanelPlugin {
         }
         float chartHeight = 400;
         CustomPanelAPI rowPanel = Global.getSettings().createCustom(contentPanel.getPosition().getWidth(), chartHeight, null);
-        PopulationChartPanel panel = new PopulationChartPanel(chartHeight, showSectorPopulation);
+        PopulationChartPanel panel = new PopulationChartPanel(chartHeight, population);
         rowPanel.addComponent(panel.getMainPanel()).inTL(rowPanel.getPosition().getWidth() / 2 - (chartHeight / 2), 0);
         tooltip.addCustom(rowPanel, 15f);
         tooltip.addSpacer(10);
@@ -71,37 +68,16 @@ public class PopulationPanel implements ExtendUIPanelPlugin {
         float xCursor = 0f;
 
         CustomPanelAPI row = Global.getSettings().createCustom(contentWidth, itemHeight, null);
-        if (showSectorPopulation) {
-            for (FactionAPI market : AoTDFactionManager.getAllFactionsRelevant()) {
-                MarketPopData marketPanel = new MarketPopData(market, itemHeight);
-                float panelWidth = marketPanel.getMainPanel().getPosition().getWidth();
-
-                // If it doesn't fit in the current row, start a new one
-                if (xCursor + panelWidth > contentWidth) {
-                    tooltipConent.addCustom(row, spacing);
-                    row = Global.getSettings().createCustom(contentWidth, itemHeight, null);
-                    xCursor = 0f;
-                }
-
-                row.addComponent(marketPanel.getMainPanel()).inTL(xCursor, 0f);
-                xCursor += panelWidth + spacing;
+        for (PopulationSnapshot.Row entry : population.legend()) {
+            MarketPopData marketPanel = new MarketPopData(entry, itemHeight);
+            float panelWidth = marketPanel.getMainPanel().getPosition().getWidth();
+            if (xCursor + panelWidth > contentWidth) {
+                tooltipConent.addCustom(row, spacing);
+                row = Global.getSettings().createCustom(contentWidth, itemHeight, null);
+                xCursor = 0f;
             }
-        } else {
-            ArrayList<MarketAPI>markets = new ArrayList<MarketAPI>( AoTDFactionManager.getMarketsUnderPlayer().stream().sorted((a, b) -> Integer.compare((int) b.getSize(), a.getSize())).toList());
-            for (MarketAPI market :markets) {
-                MarketPopData marketPanel = new MarketPopData(market, itemHeight);
-                float panelWidth = marketPanel.getMainPanel().getPosition().getWidth();
-
-                // If it doesn't fit in the current row, start a new one
-                if (xCursor + panelWidth > contentWidth) {
-                    tooltipConent.addCustom(row, spacing);
-                    row = Global.getSettings().createCustom(contentWidth, itemHeight, null);
-                    xCursor = 0f;
-                }
-
-                row.addComponent(marketPanel.getMainPanel()).inTL(xCursor, 0f);
-                xCursor += panelWidth + spacing;
-            }
+            row.addComponent(marketPanel.getMainPanel()).inTL(xCursor, 0f);
+            xCursor += panelWidth + spacing;
         }
 
 

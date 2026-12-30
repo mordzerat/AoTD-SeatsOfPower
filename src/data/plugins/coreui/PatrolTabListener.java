@@ -7,7 +7,7 @@ import com.fs.starfarer.api.ui.ButtonAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
 import data.misc.UIDataSop;
-import data.scripts.managers.AoTDFactionManager;
+import data.scripts.patrolfleet.managers.AoTDFactionPatrolsManager;
 import data.ui.PatrolTabPanel;
 import org.lwjgl.input.Keyboard;
 
@@ -53,6 +53,10 @@ public class PatrolTabListener implements CommandTabListener {
         return new PatrolTabPanel(UIDataSop.WIDTH, UIDataSop.HEIGHT);
     }
 
+    public boolean deferInitialization() {
+        return true;
+    }
+
     @Override
     public float getWidthOfButton() {
         return 205;
@@ -65,7 +69,8 @@ public class PatrolTabListener implements CommandTabListener {
 
     @Override
     public void performRecalculations(UIComponentAPI uiComponentAPI) {
-
+        // Keep the admiralty and fleet budget refresh independent of UI creation.
+        AoTDFactionPatrolsManager.getInstance().advanceAfterFleets(0f);
     }
 
     @Override

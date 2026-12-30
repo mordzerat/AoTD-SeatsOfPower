@@ -57,6 +57,11 @@ public class FactionTabListener implements CommandTabListener {
         return new FactionPanel(UIDataSop.WIDTH,UIDataSop.HEIGHT);
     }
 
+    // Older AshLib versions still initialize eagerly.
+    public boolean deferInitialization() {
+        return true;
+    }
+
     @Override
     public float getWidthOfButton() {
         return 130;
@@ -75,6 +80,8 @@ public class FactionTabListener implements CommandTabListener {
         }
         UIDataSop.WIDTH = Global.getSettings().getScreenWidth() - button.getPosition().getX();
         UIDataSop.HEIGHT = uiComponentAPI.getPosition().getHeight();
+        // Refresh gameplay effects on Command entry even if the tab stays closed.
+        AoTDFactionManager.getInstance().advance(0f);
     }
 
     @Override

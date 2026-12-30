@@ -51,7 +51,6 @@ public class FactionPanel extends CommandUIPlugin {
     public void init(String panelToShowcase, Object data) {
         renderer = new UILinesRenderer(0f);
         this.panelForPlugins = mainPanel.createCustomPanel(mainPanel.getPosition().getWidth(), mainPanel.getPosition().getHeight() - 45, null);
-        AoTDFactionManager.getInstance().advance(0f);
         if (!AshMisc.isStringValid(panelToShowcase)) {
             panelToShowcase = "timeline";
         }
@@ -65,7 +64,7 @@ public class FactionPanel extends CommandUIPlugin {
 
 
         if (currentlyChosen != null) {
-            panelForPlugins.addComponent(panelMap.get(currentlyChosen)).inTL(0, 0);
+            attachCurrentPanel();
         }
 
         this.mainPanel.addComponent(panelForPlugins).inTL(0, 35);
@@ -103,7 +102,7 @@ public class FactionPanel extends CommandUIPlugin {
     public void advance(float amount) {
         if(sentSignalForUpdate){
             sentSignalForUpdate = false;
-            overviewPanel.createUI();
+            if (overviewPanel.isInitialized()) overviewPanel.createUI();
             timelinePanel.reset();
         }
         for (Map.Entry<ButtonAPI, CustomPanelAPI> entry : panelMap.entrySet()) {
@@ -130,7 +129,13 @@ public class FactionPanel extends CommandUIPlugin {
             this.panelForPlugins.removeComponent(panelMap.get(currentlyChosen));
         }
         currentlyChosen = newButton;
-        this.panelForPlugins.addComponent(panelMap.get(currentlyChosen)).inTL(0, 0);
+        attachCurrentPanel();
+    }
+
+    private void attachCurrentPanel() {
+        CustomPanelAPI selected = panelMap.get(currentlyChosen);
+        if (selected == overviewPanel.getMainPanel() && !overviewPanel.isInitialized()) overviewPanel.createUI();
+        panelForPlugins.addComponent(selected).inTL(0, 0);
     }
 
     @Override
@@ -209,7 +214,7 @@ public class FactionPanel extends CommandUIPlugin {
     }
     private void insertOverviewPanel(ButtonAPI tiedButton) {
         if (overviewPanel == null) {
-            overviewPanel = new OverviewPanel(panelForPlugins.getPosition().getWidth(), panelForPlugins.getPosition().getHeight());
+            overviewPanel = new OverviewPanel(panelForPlugins.getPosition().getWidth(), panelForPlugins.getPosition().getHeight(), true);
         }
 
         panelMap.put(tiedButton, overviewPanel.getMainPanel());

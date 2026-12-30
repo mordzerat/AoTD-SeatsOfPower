@@ -65,7 +65,6 @@ public class OverviewStatPanel implements ExtendedUIPanelPlugin {
         colors[0] = Misc.getPositiveHighlightColor();
         colors[1] = Color.ORANGE;
         int total = AoTDFactionPatrolsManager.getInstance().getTotalFpGenerated();
-        int available = AoTDFactionPatrolsManager.getInstance().getAvailableFP();
         int taken = AoTDFactionPatrolsManager.getInstance().getFPUsed(true);
         if (taken > total) {
             colors[1] = Misc.getNegativeHighlightColor();
@@ -154,9 +153,6 @@ public class OverviewStatPanel implements ExtendedUIPanelPlugin {
                 int typicalCombatShips = Math.round(Global.getSettings().getFloat("baseCombatShipsForMaxOfficerLevel"));
                 PatrolFleetFactory.addMiniForCurrentQuality(tooltip,5f,Global.getSector().getPlayerFaction(),typicalCombatShips);
 
-                int total = AoTDFactionPatrolsManager.getInstance().getTotalFpGenerated();
-                int points = AoTDFactionPatrolsManager.levels.get(AoTDFactionPatrolsManager.MAX_ADMIRALTY_LEV);
-                int needed = total/points;
                 tooltip.addSpacer(5f);
 
 
